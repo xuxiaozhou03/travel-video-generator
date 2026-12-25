@@ -3,105 +3,102 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f3f0e7">
-  <meta name="description" content="一场关于杭州西湖的沉浸式旅行绘本。">
-  <title>西湖慢慢游 — 一场湖山之间的旅行</title>
+  <meta name="theme-color" content="#101c20">
+  <meta name="description" content="一部可以亲自走进的西湖电影。用自己的目光，发现湖山之间的故事。">
+  <title>西湖来信 — 一部可以走进去的旅行电影</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;500;600;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css">
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/MotionPathPlugin.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/Observer.min.js" defer></script>
   <script src="./app.js" defer></script>
 </head>
-<body>
-  <div class="grain" aria-hidden="true"></div>
-  <header class="site-header">
-    <a class="wordmark" href="#home"><span class="wordmark-seal">湖</span><span>西湖慢慢游<small>WEST LAKE JOURNAL</small></span></a>
-    <nav><a href="#map">旅行地图</a><a href="#chapters">沿湖故事</a><a href="#postcards">寄张明信片</a></nav>
-    <a class="header-cta" href="#itinerary">开始漫游 <span>↗</span></a>
+<body class="cinema">
+  <div class="film-grain" aria-hidden="true"></div>
+  <div class="film-vignette" aria-hidden="true"></div>
+  <header class="cinema-nav">
+    <a class="film-brand" href="#opening"><span class="brand-mark">湖</span><span>西湖来信<small>A LETTER FROM THE LAKE</small></span></a>
+    <div class="film-progress"><span id="progress-label">序幕 · 雾起</span><i><b id="progress-bar"></b></i><span id="progress-count">01 / 05</span></div>
+    <button class="quiet-button" id="sound-toggle" type="button" aria-pressed="false" title="切换环境声">声音 <span>OFF</span></button>
   </header>
 
-  <main id="home">
-    <section class="hero">
-      <div class="hero-wash"></div>
-      <div class="hero-copy">
-        <p class="eyebrow hero-eyebrow"><span></span> HANGZHOU · A SLOW JOURNEY</p>
-        <h1 class="hero-title"><span>湖山之间，</span><span class="title-indent">慢慢<span class="title-accent">游。</span></span></h1>
-        <p class="hero-intro">把时间交给一阵风、一艘船，<br>和西湖边不必赶路的三天。</p>
-        <a class="discover-link" href="#map"><span class="discover-icon">↓</span><span>向下，开启这段旅程</span></a>
+  <main id="film">
+    <section class="film-scene opening" id="opening" data-scene="0" data-title="序幕 · 雾起">
+      <canvas class="scene-canvas" data-art="dawn" aria-label="Canvas 绘制的西湖晨雾、远山与湖面"></canvas>
+      <div class="scene-copy opening-copy">
+        <p class="film-overline"><span></span> HANGZHOU · WEST LAKE · 30°15′N</p>
+        <p class="opening-whisper">有些地方，<br>不是为了抵达。</p>
+        <h1>而是为了<span>慢下来。</span></h1>
+        <p class="opening-subtitle">一封写给西湖的信<br>也是一段等你亲自走进的旅程。</p>
+        <button class="film-continue" data-next="1"><span class="play-glyph">↘</span> <span>推开雾，走进西湖</span></button>
       </div>
-      <div class="hero-art">
-        <div class="hero-sun"></div>
-        <div class="hero-stamp">杭州<br><small>三日慢游</small></div>
-        <img src="./assets/map-westlake.png" alt="西湖水彩手绘地图" class="hero-map">
-        <span class="hero-caption">一湖 / 三日 / 很多值得停留的瞬间</span>
+      <div class="frame-caption"><span>01 — THE FIRST LIGHT</span><span>清晨 06:18 · 湖面无风</span></div>
+      <div class="side-note">一湖山水 · 一段慢下来的时间</div>
+    </section>
+
+    <section class="film-scene chapter-scene" id="white-dike" data-scene="1" data-title="第一幕 · 风过白堤">
+      <canvas class="scene-canvas" data-art="bridge" aria-label="Canvas 绘制的白堤、柳树与断桥"></canvas>
+      <div class="scene-copy scene-copy-left">
+        <p class="film-overline">ACT I <span>·</span> THE WHITE DIKE</p>
+        <p class="scene-pretitle">第一站 · 清晨的湖岸</p>
+        <h2>风从白堤那边，<br><em>轻轻吹过来。</em></h2>
+        <p class="scene-description">沿着湖边走，不必急着寻找风景。柳枝把影子落在水上，桥那头的人声还很远。此刻的西湖，只属于醒来的你。</p>
+        <button class="discovery-trigger" data-reveal="willow"><span>＋</span> 发现画面里的一个细节</button>
+        <div class="discovery-card" id="reveal-willow" hidden><span class="fact-index">LOOK CLOSER / 01</span><h3>为什么叫「白堤」？</h3><p>白堤横亘西湖东西，旧称白沙堤。它与白居易有关的故事流传甚广，但今天的白堤并非白居易所筑。沿堤而行，先看柳色，再读这段千年湖岸的来历。</p><span class="fact-source">小知识 · 白沙堤与白居易</span></div>
+        <div class="scene-choice" id="choice-morning"><span class="choice-question">清晨的第一段路，你想怎么走？</span><div class="choice-options"><button data-choice="walk">沿白堤慢慢走 <i>→</i></button><button data-choice="boat">先坐船看湖面 <i>→</i></button></div></div>
       </div>
-      <div class="hero-bottom"><span>30°15′ N&nbsp;&nbsp; 120°09′ E</span><span>SCROLL TO WANDER</span><span>01 — 03</span></div>
+      <div class="frame-caption"><span>02 — THE WIND ON THE DIKE</span><span>白堤 · 建议停留 60–90 分钟</span></div>
     </section>
 
-    <section class="intro-band">
-      <p class="section-kicker">A NOTE BEFORE THE JOURNEY</p>
-      <p class="intro-quote">“西湖的好处，是你不必做什么。<br><em>只要在湖边，时间就慢了下来。</em>”</p>
-      <span class="intro-aside">写给每一个想慢一点的人</span>
-    </section>
-
-    <section class="map-section" id="map">
-      <div class="section-topline"><span>01 / THE MAP</span><span>FOLLOW THE LAKE</span></div>
-      <div class="map-heading"><p class="eyebrow">YOUR LITTLE COMPASS</p><h2>沿着湖岸，<em>遇见风景</em></h2><p>三处停留，一条慢慢延伸的路线。<br>点亮地图上的印记，看看今天会走到哪里。</p></div>
-      <div class="map-canvas">
-        <div class="map-paper"><img src="./assets/map-westlake.png" alt="杭州西湖手绘地图"></div>
-        <svg class="map-overlay" viewBox="0 0 1000 720" preserveAspectRatio="none" aria-label="西湖旅行路线">
-          <path class="map-route-shadow" d="M205 175 C300 115 345 245 455 280 S620 300 650 410 S730 530 815 555"/>
-          <path class="map-route" d="M205 175 C300 115 345 245 455 280 S620 300 650 410 S730 530 815 555"/>
-          <path class="map-route-glow" d="M205 175 C300 115 345 245 455 280 S620 300 650 410 S730 530 815 555"/>
-          <circle class="route-traveler" r="11" cx="205" cy="175"/>
-        </svg>
-        <button class="map-marker marker-bridge" data-map-stop="0"><i>01</i><span>断桥 · 白堤</span></button>
-        <button class="map-marker marker-pagoda" data-map-stop="1"><i>02</i><span>雷峰塔</span></button>
-        <button class="map-marker marker-island" data-map-stop="2"><i>03</i><span>三潭印月</span></button>
-        <div class="map-compass">N<span>✳</span></div>
-        <div class="map-legend"><span><i></i> 三日漫游路线</span><span>地图仅供行程灵感参考</span></div>
+    <section class="film-scene chapter-scene" id="golden-hour" data-scene="2" data-title="第二幕 · 塔影入湖">
+      <canvas class="scene-canvas" data-art="sunset" aria-label="Canvas 绘制的夕阳、雷峰塔和金色湖面"></canvas>
+      <div class="scene-copy scene-copy-right">
+        <p class="film-overline">ACT II <span>·</span> THE GOLDEN HOUR</p>
+        <p class="scene-pretitle">第二站 · 日落之前</p>
+        <h2>当太阳低下来，<br><em>故事就有了颜色。</em></h2>
+        <p class="scene-description">夕光越过湖面，雷峰塔的轮廓渐渐清晰。传说、诗词与真实的城市生活，在这一刻叠在一起。</p>
+        <button class="discovery-trigger" data-reveal="pagoda"><span>＋</span> 揭开塔影背后的时间</button>
+        <div class="discovery-card" id="reveal-pagoda" hidden><span class="fact-index">LOOK CLOSER / 02</span><h3>一座塔，经历过重生。</h3><p>雷峰塔初建于北宋开宝年间（约 975 年）。旧塔于 1924 年倒塌，今天看到的塔是 2002 年建成的重建塔。眼前的夕照，映着的是一段跨越千年的城市记忆。</p><span class="fact-source">小知识 · 雷峰塔的前世今生</span></div>
+        <div class="scene-choice" id="choice-evening"><span class="choice-question">日落之后，把时间留给哪里？</span><div class="choice-options"><button data-choice="nightwalk">湖边夜色与灯影 <i>→</i></button><button data-choice="teahouse">找间茶室坐一会儿 <i>→</i></button></div></div>
       </div>
-      <div class="map-footnote"><span>WEST LAKE · HANGZHOU</span><span>慢一点，风景才会跟上你。</span></div>
+      <div class="frame-caption"><span>03 — WHEN THE LIGHT TURNS GOLD</span><span>雷峰塔一带 · 日落前后</span></div>
     </section>
 
-    <section class="chapters" id="chapters">
-      <div class="chapters-heading"><div><p class="eyebrow">02 / LITTLE STORIES</p><h2>湖边的三种<span>时光</span></h2></div><p>不必把每个景点都打卡。<br>选一个喜欢的角落，多停留一会儿。</p></div>
-      <article class="chapter chapter-one" data-chapter="0">
-        <div class="chapter-image"><img src="./assets/postcard-day-1.jpeg" alt="西湖白堤与湖岸风景" loading="lazy"><span class="image-index">A MORNING WALK · 08:30</span><span class="image-brush"></span></div>
-        <div class="chapter-copy"><p class="chapter-number">STORY 01 <span>·</span> THE BRIDGE</p><h3>清晨的风，<br><em>从断桥吹来。</em></h3><p>趁着人潮还未醒来，沿白堤慢慢走。柳枝轻轻掠过湖面，远山藏在薄雾里。这里适合把手机收起来，只记住风的方向。</p><div class="chapter-meta"><span>推荐停留 1.5 — 2 小时</span><span>步行 · 拍照 · 发呆</span></div><a href="#itinerary" class="text-link">把它放进第一天 <b>↗</b></a></div>
-      </article>
-      <article class="chapter chapter-reverse" data-chapter="1">
-        <div class="chapter-image"><img src="./assets/postcard-day-2.jpeg" alt="西湖湖岸与雷峰塔一带风景" loading="lazy"><span class="image-index">GOLDEN HOUR · 17:20</span><span class="image-brush"></span></div>
-        <div class="chapter-copy"><p class="chapter-number">STORY 02 <span>·</span> THE PAGODA</p><h3>日光落下，<br><em>塔影入湖。</em></h3><p>把脚步交给湖西岸。夕阳慢慢染暖雷峰塔，湖面像铺开一层柔软的金箔。若时间刚好，就在附近找一处临湖的位置坐一坐。</p><div class="chapter-meta"><span>推荐停留 2 小时</span><span>骑行 · 远眺 · 看日落</span></div><a href="#itinerary" class="text-link">把它放进第二天 <b>↗</b></a></div>
-      </article>
-      <article class="chapter chapter-three" data-chapter="2">
-        <div class="chapter-image"><img src="./assets/postcard-day-3.jpeg" alt="西湖湖心岛与水面风景" loading="lazy"><span class="image-index">ON THE WATER · 10:00</span><span class="image-brush"></span></div>
-        <div class="chapter-copy"><p class="chapter-number">STORY 03 <span>·</span> THE ISLAND</p><h3>坐一艘船，<br><em>去湖心看看。</em></h3><p>船行过开阔的湖面，三座石塔静静立在水中。岛上不需要匆忙，绕一小圈，找个地方看看水光，就已经很好。</p><div class="chapter-meta"><span>推荐停留 1.5 小时</span><span>游船 · 湖心岛 · 慢游</span></div><a href="#itinerary" class="text-link">把它放进第三天 <b>↗</b></a></div>
-      </article>
-    </section>
-
-    <section class="postcard-section" id="postcards">
-      <div class="postcard-heading"><p class="eyebrow">03 / GREETINGS FROM HANGZHOU</p><h2>把风景，<em>寄给未来。</em></h2><p>如果这三天是一封信，你想把哪一页寄给自己？</p></div>
-      <div id="day-list" class="postcard-list" aria-live="polite"></div>
-    </section>
-
-    <section class="itinerary-section" id="itinerary">
-      <div class="itinerary-title"><p class="eyebrow">04 / YOUR THREE DAYS</p><h2>三天的<span>慢游提案</span></h2><p>每天一条主线，给偶遇和休息留出余地。</p></div>
-      <div class="itinerary-grid">
-        <article><span>DAY 01</span><h3>断桥白堤<br>· 雷峰夕照</h3><p>从北山街出发，沿白堤、孤山一路向南，傍晚在湖滨或长桥一带看夕阳。</p><small>漫步 / 湖景 / 日落</small></article>
-        <article><span>DAY 02</span><h3>骑行杨公堤<br>· 漫游湖西</h3><p>沿杨公堤慢慢骑行，穿过花港观鱼，在茅家埠附近感受更安静的西湖。</p><small>骑行 / 湿地 / 茶歇</small></article>
-        <article><span>DAY 03</span><h3>灵隐古刹<br>· 龙井茶山</h3><p>上午走访灵隐一带，下午去龙井村喝一杯茶，在山色里结束这趟旅程。</p><small>人文 / 茶山 / 慢下来</small></article>
+    <section class="film-scene chapter-scene" id="island" data-scene="3" data-title="第三幕 · 湖心有月">
+      <canvas class="scene-canvas" data-art="island" aria-label="Canvas 绘制的月色、三潭印月与湖心小船"></canvas>
+      <div class="scene-copy scene-copy-left">
+        <p class="film-overline">ACT III <span>·</span> THE ISLAND IN THE LAKE</p>
+        <p class="scene-pretitle">第三站 · 湖心深处</p>
+        <h2>水面之上，<br><em>还有另一座西湖。</em></h2>
+        <p class="scene-description">船离开岸边，城市的声音渐渐变轻。湖心的石塔静静立着，月光与水纹把现实变成一幅画。</p>
+        <button class="discovery-trigger" data-reveal="three-pools"><span>＋</span> 点亮三潭的秘密</button>
+        <div class="discovery-card" id="reveal-three-pools" hidden><span class="fact-index">LOOK CLOSER / 03</span><h3>三座石塔，不只是风景。</h3><p>三潭印月是西湖中最具代表性的景观之一。三座石塔立于湖面，塔身有孔。传统赏月时，烛光映在孔洞与水面之间，形成「天上月、塔中月、水中月」的诗意意象。</p><span class="fact-source">小知识 · 西湖十景「三潭印月」</span></div>
+        <div class="scene-choice" id="choice-island"><span class="choice-question">此刻，你更想把哪种记忆带走？</span><div class="choice-options"><button data-choice="poetry">一段关于西湖的诗 <i>→</i></button><button data-choice="route">一条自己的湖上路线 <i>→</i></button></div></div>
       </div>
-      <p class="itinerary-note">出发前请确认景区预约、开放时间及游船班次；天气与交通可能影响实际安排。</p>
+      <div class="frame-caption"><span>04 — THREE POOLS MIRRORING THE MOON</span><span>湖心亭一带 · 乘船体验</span></div>
     </section>
 
-    <section class="closing">
-      <div class="closing-wash"></div><p class="eyebrow">UNTIL WE MEET AGAIN</p><h2>愿你走过的路，<br><em>都有湖风作伴。</em></h2><a href="#home">回到旅程的开头 ↑</a><span class="closing-seal">慢</span>
+    <section class="film-scene finale" id="afterglow" data-scene="4" data-title="终章 · 把湖带回家">
+      <canvas class="scene-canvas" data-art="night" aria-label="Canvas 绘制的夜色西湖、远山与灯火"></canvas>
+      <div class="finale-copy">
+        <p class="film-overline">THE END IS A BEGINNING</p>
+        <h2>电影会结束，<br><em>你的西湖才刚刚开始。</em></h2>
+        <p>把刚才的选择，变成真正可以走的三日路线。</p>
+        <div class="journey-recap" id="journey-recap"><span>YOUR STORY</span><strong>正在收集你的旅程……</strong></div>
+        <div class="final-actions"><a class="primary-action" href="#your-route">生成我的漫游路线 <span>↗</span></a><button id="replay-film" type="button">重新看一遍 ↺</button></div>
+      </div>
+      <div class="frame-caption"><span>05 — A LETTER TO TAKE HOME</span><span>杭州 · 等下一次相逢</span></div>
+    </section>
+
+    <section class="route-section" id="your-route">
+      <div class="route-heading"><p class="film-overline">YOUR JOURNEY, YOUR PACE</p><h2>把电影里的心动，<em>变成真实的路线。</em></h2><p>以下是根据你的选择整理的慢游提案。实际开放时间、预约与船班请以景区公告为准。</p></div>
+      <div class="route-result" id="route-result" aria-live="polite"></div>
+      <div class="route-actions"><button id="copy-route" type="button">复制我的路线</button><button id="back-to-film" type="button">再回电影里看看 ↑</button></div>
     </section>
   </main>
-  <footer><span>西湖慢慢游 · WEST LAKE JOURNAL</span><span>MADE FOR THE JOY OF WANDERING</span></footer>
+  <footer class="film-footer"><span>西湖来信 · A LETTER FROM THE LAKE</span><span>一部可以走进去的旅行电影</span><span>MADE SLOWLY IN HANGZHOU</span></footer>
+  <noscript>请开启 JavaScript，以体验这段可以互动的西湖电影。</noscript>
 </body>
 </html>
