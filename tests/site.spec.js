@@ -21,6 +21,14 @@ test("map markers navigate to their matching story", async ({ page }) => {
   await expect(page.locator('.chapter[data-chapter="1"]')).toBeVisible();
 });
 
+test("reduced-motion preference keeps postcard content visible without entrance animation", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const firstPostcard = page.locator("#day-list .postcard").first();
+  await expect(firstPostcard).toBeVisible();
+  await expect.poll(() => firstPostcard.evaluate(el => getComputedStyle(el).opacity)).toBe("1");
+});
+
 test("mobile layout keeps navigation and itinerary usable", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
