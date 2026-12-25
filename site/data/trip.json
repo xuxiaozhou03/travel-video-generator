@@ -1,0 +1,34 @@
+{
+  "title": "杭州西湖",
+  "subtitle": "三日慢游",
+  "budget": "¥1,600",
+  "days": [
+    {
+      "day": "D1",
+      "title": "断桥白堤 · 雷峰夕照",
+      "description": "从断桥出发，沿白堤慢慢走。把午后留给湖边的风，傍晚再去看一场雷峰夕照。",
+      "stops": ["断桥残雪", "白堤", "平湖秋月", "雷峰塔"],
+      "image": "./assets/postcard-day-1.jpeg",
+      "imageAlt": "西湖摇橹船水彩明信片",
+      "placeholder": "BOAT · WEST LAKE"
+    },
+    {
+      "day": "D2",
+      "title": "骑行杨公堤 · 漫游湖西",
+      "description": "避开匆忙的打卡节奏，沿杨公堤骑行。穿过树荫、桥影与湿润的湖岸，遇见更安静的西湖。",
+      "stops": ["曲院风荷", "郭庄", "浴鹄湾", "茅家埠"],
+      "image": "./assets/postcard-day-2.jpeg",
+      "imageAlt": "杨公堤绿荫骑行水彩明信片",
+      "placeholder": "CYCLE · GREENWAY"
+    },
+    {
+      "day": "D3",
+      "title": "灵隐古刹 · 龙井茶山",
+      "description": "把清晨交给山林与古寺。之后去龙井村走走，在茶园的层叠绿意里，为旅程收尾。",
+      "stops": ["灵隐寺", "飞来峰", "龙井村", "九溪烟树"],
+      "image": "./assets/postcard-day-3.jpeg",
+      "imageAlt": "灵隐古刹与龙井茶园水彩明信片",
+      "placeholder": "TEMPLE · TEA HILLS"
+    }
+  ]
+}
