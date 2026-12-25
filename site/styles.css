@@ -68,3 +68,59 @@ body{background-color:var(--paper);background-image:radial-gradient(ellipse at 1
  .journey-pin i{width:22px;height:22px;font-size:8px}
 }
 @media(prefers-reduced-motion:reduce){.map-journey{min-height:0}.map-stage{position:relative!important;top:auto!important}.map-story{position:relative;left:auto;top:auto;bottom:auto;transform:none;width:auto;padding:20px}.map-scene{position:relative;inset:auto;margin-bottom:12px;opacity:1!important;visibility:visible!important}}
+
+/* Single-viewport watercolor map journey: the map is the camera's only world. */
+.topbar{position:absolute;z-index:20;top:0;left:0;right:0;background:linear-gradient(180deg,#f7f4edcc,transparent);border:0}
+.map-journey{position:relative;height:4300px;min-height:4300px;background:#dfe8dc;isolation:isolate}
+.map-stage{position:relative;height:100svh;min-height:560px;overflow:hidden;background:#dfe8dc;display:grid;place-items:center}
+.map-stage:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,#f4f0e2 0,transparent 70%);pointer-events:none}
+.map-world{position:relative;width:min(100vw,127.66svh);height:min(100svh,78.33vw);max-width:100%;max-height:100%;flex:none;transform-origin:50% 50%;will-change:transform;box-shadow:0 18px 70px #314d3824}
+.journey-map-image{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block}
+.journey-route{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.journey-route-halo{fill:none;stroke:#fffdf7;stroke-width:10;stroke-linecap:round;stroke-linejoin:round;opacity:.8}
+.journey-route-base,.journey-route-progress{fill:none;stroke:#bd826d;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.journey-route-base{opacity:.15;stroke-dasharray:4 12}
+.journey-route-progress{stroke-dasharray:1;filter:drop-shadow(0 1px 1px #fff)}
+.journey-pin{position:absolute;z-index:3;display:flex;align-items:center;gap:8px;transform:translate(-50%,-50%);padding:7px 12px 7px 7px;border:1px solid #fffdf7;border-radius:28px;background:#fffdf0f2;color:#425c4e;box-shadow:0 5px 18px #344c3926;white-space:nowrap;font-size:clamp(10px,.9vw,13px);will-change:transform,opacity}
+.journey-pin i{display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:#bd826d;color:white;font-style:normal;font-size:10px;font-weight:700}
+.map-title{position:absolute;z-index:5;top:26px;left:5vw;display:flex;flex-direction:column;gap:7px;color:#526a5a;pointer-events:none}
+.map-title span{font-size:8px;letter-spacing:.2em}
+.map-title strong{font:500 17px var(--serif);letter-spacing:.12em}
+.map-story{position:absolute;z-index:6;left:6vw;bottom:9vh;width:min(350px,34vw);pointer-events:none}
+.map-scene{position:absolute;inset:0 auto auto 0;width:100%;padding:23px 27px;background:#fbf9f0ed;border:1px solid #fffdf7;box-shadow:0 16px 44px #344c3918;backdrop-filter:blur(8px)}
+.scene-index{font-size:9px;letter-spacing:.2em;color:#bd826d;font-weight:700}
+.scene-kicker{margin:17px 0 7px;color:#849084;font-size:10px;letter-spacing:.12em}
+.map-scene h1,.map-scene h2{margin:0;color:#344d43;font:600 clamp(25px,2.7vw,36px)/1.45 var(--serif);letter-spacing:.08em}
+.map-scene h1 em,.map-scene h2 em{font-style:normal;color:#bd826d}
+.map-scene>p:not(.scene-kicker){font-size:11px;line-height:2;color:#718077;margin:12px 0 15px}
+.scene-coordinate{font-size:8px;letter-spacing:.14em;color:#9a9d8e}
+.map-progress{position:absolute;z-index:8;right:5vw;bottom:35px;display:flex;align-items:center;gap:15px;color:#50695a;font-size:8px;letter-spacing:.16em}
+.progress-dots{display:flex;gap:7px}
+.progress-dots i{display:block;width:6px;height:6px;border-radius:50%;background:#8d9b8d;transform:scale(.85)}
+.progress-step{min-width:42px;text-align:right}
+.map-vignette{position:absolute;inset:0;z-index:4;pointer-events:none;background:linear-gradient(180deg,#e9eee055,transparent 20%,transparent 76%,#e9eee055)}
+.quote-band{margin-top:0}
+@media(max-width:760px){
+ .map-journey{height:3700px;min-height:3700px}
+ .map-stage{min-height:520px}
+ .map-world{width:100vw;height:78.33vw;max-height:none}
+ .map-title{top:68px;left:5vw}
+ .map-title strong{font-size:14px}
+ .map-story{left:5vw;bottom:70px;width:min(290px,82vw)}
+ .map-scene{padding:15px 17px}
+ .scene-kicker{margin:10px 0 5px}
+ .map-scene h1,.map-scene h2{font-size:25px}
+ .map-scene>p:not(.scene-kicker){font-size:10px;line-height:1.8;margin:8px 0 10px}
+ .scene-coordinate{font-size:7px}
+ .journey-pin{gap:5px;padding:5px 8px 5px 5px;font-size:9px}
+ .journey-pin i{width:22px;height:22px;font-size:8px}
+ .map-progress{right:5vw;bottom:22px;gap:10px}
+}
+@media(prefers-reduced-motion:reduce){
+ .map-journey{height:auto;min-height:0;padding:18px 0}
+ .map-stage{position:relative!important;top:auto!important;height:auto;min-height:0;display:block;padding:80px 0 20px}
+ .map-world{width:100%;height:auto;aspect-ratio:600/470;transform:none!important}
+ .map-story{position:relative;left:auto;bottom:auto;width:auto;padding:18px 5vw}
+ .map-scene{position:relative;inset:auto;margin:12px 0;opacity:1!important;visibility:visible!important;transform:none!important}
+ .map-progress{display:none}
+}
