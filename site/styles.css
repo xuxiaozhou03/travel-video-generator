@@ -2,3 +2,42 @@
 @media(max-width:800px){.cinema-nav{height:65px;padding:0 5vw}.film-progress{gap:8px;font-size:8px}.film-progress i{width:42px}.quiet-button{font-size:8px}.film-brand{font-size:11px}.brand-mark{width:30px;height:30px}.film-scene{height:100svh;min-height:720px}.film-scene:after,.opening:after,.finale:after{background:linear-gradient(0deg,#0b171beF 0%,#0b171b9c 48%,#0b171b18 100%)}.scene-canvas{height:100%;object-fit:cover}.scene-copy,.opening-copy,.scene-copy-right,.finale-copy{left:7vw;right:7vw;top:auto;bottom:10%;transform:none;width:auto;max-width:none}.opening-copy{bottom:12%}.opening-whisper{font-size:21px;margin-top:38px}.opening h1{font-size:clamp(44px,11vw,64px)}.opening-subtitle{font-size:11px}.film-continue{margin-top:28px}.scene-pretitle{margin:20px 0 8px}.scene-copy h2{font-size:clamp(31px,8vw,43px)}.scene-description{font-size:11px;line-height:2;margin:12px 0}.discovery-trigger{font-size:9px}.discovery-card{position:relative;left:auto;top:auto;width:100%;margin-top:12px;padding:15px 17px}.discovery-card h3{font-size:16px;margin:8px 0}.discovery-card p{font-size:10px}.scene-choice{margin-top:17px}.choice-question{font-size:9px;margin-bottom:8px}.choice-options{gap:7px}.choice-options button{padding:10px;font-size:9px}.frame-caption{left:6vw;right:6vw;bottom:17px;font-size:6px}.frame-caption span:last-child{text-align:right}.side-note{display:none}.finale-copy{bottom:13%}.finale-copy h2{font-size:clamp(34px,8vw,48px);margin:25px 0 10px}.journey-recap{margin-top:17px}.route-section{padding:80px 6vw}.route-result{grid-template-columns:1fr}.route-day{min-height:0;padding:20px}.route-actions{gap:22px}.film-footer{flex-direction:column;gap:8px;text-align:center}.film-vignette{background:radial-gradient(ellipse at 50% 40%,transparent 30%,#07111477 100%)}}
 @media(max-height:740px) and (min-width:801px){.scene-copy{top:52%;transform:translateY(-40%)}.scene-pretitle{margin-top:22px}.scene-copy h2{font-size:clamp(30px,3.4vw,45px)}.scene-description{margin:12px 0}.scene-choice{margin-top:15px}.opening-whisper{margin-top:25px}.film-continue{margin-top:25px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto;scroll-snap-type:none}*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}.film-scene{scroll-snap-align:none}}
+
+/* Immersive cut: one fixed-feeling cinema screen, with the scroll runway hidden behind it. */
+html{scroll-snap-type:none;scroll-behavior:auto}
+#film{position:relative;isolation:isolate}
+.cinema-stage{position:sticky;top:0;height:100svh;width:100%;overflow:hidden;isolation:isolate;z-index:1;margin-bottom:-100svh;background:#101c20}
+.film-runway{position:relative;height:500svh;pointer-events:none;z-index:0}
+.film-step{height:100svh;width:100%}
+.cinema-stage .film-scene{position:absolute;inset:0;width:100%;height:100%;min-height:0;overflow:hidden;opacity:0;visibility:hidden;transform:scale(1.12);will-change:transform,opacity;scroll-snap-align:none}
+.cinema-stage .film-scene.is-active{visibility:visible}
+.cinema-stage .film-scene:after{z-index:0;background:linear-gradient(90deg,#071316c9 0%,#0b181b6b 38%,#0b181b0a 78%),linear-gradient(0deg,#07131665,transparent 45%)}
+.cinema-stage .scene-canvas{z-index:-1}
+.cinema-stage .scene-copy,.cinema-stage .finale-copy{z-index:2}
+.cinema-nav{opacity:.2;transition:opacity .5s ease;background:linear-gradient(#101c2080,transparent);border:0}
+.cinema-nav:hover,.cinema-nav:focus-within{opacity:1}
+.film-progress{opacity:.75}
+.frame-caption{opacity:.5;transition:opacity .4s}
+.cinema-stage:hover .frame-caption{opacity:.9}
+.opening:before{content:"";position:absolute;z-index:4;left:50%;bottom:25px;width:1px;height:34px;background:linear-gradient(transparent,#e3d1a4);opacity:.7;animation:scrollCue 2s ease-in-out infinite}
+.opening:after{z-index:0}
+@keyframes scrollCue{0%,100%{transform:scaleY(.65);transform-origin:top;opacity:.3}50%{transform:scaleY(1);transform-origin:top;opacity:.9}}
+.scene-copy,.finale-copy{transition:filter .5s}
+.discovery-card{max-height:min(48vh,380px);overflow:auto;backdrop-filter:blur(12px)}
+.route-section{position:relative;z-index:2}
+.film-footer{position:relative;z-index:2}
+@media(max-width:800px){
+  .cinema-stage{height:100svh;margin-bottom:-100svh}
+  .film-runway{height:500svh}
+  .cinema-stage .film-scene{height:100%;min-height:0}
+  .cinema-nav{opacity:.78;height:58px}
+  .cinema-nav:hover,.cinema-nav:focus-within{opacity:1}
+  .cinema-stage .film-scene:after{background:linear-gradient(0deg,#071316ed 0%,#0b181b9b 53%,#0b181b0b 100%)}
+  .cinema-stage .scene-copy,.cinema-stage .finale-copy{bottom:10%;top:auto}
+  .opening:before{bottom:14px;height:24px}
+}
+@media(prefers-reduced-motion:reduce){
+  .cinema-stage .film-scene{will-change:auto;transform:none}
+  .opening:before{animation:none}
+  .cinema-nav,.frame-caption{transition:none}
+}
