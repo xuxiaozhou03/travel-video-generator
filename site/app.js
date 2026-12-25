@@ -29,8 +29,6 @@ class LakeScene{
     this.mist=Array.from({length:14},()=>({x:this.random(),y:.42+this.random()*.3,r:.025+this.random()*.055,s:.4+this.random()*.8}));
     this.stars=Array.from({length:90},()=>({x:this.random(),y:this.random()*.42,a:.15+this.random()*.6,p:this.random()*6}));
     this.resize();this.draw(0);
-    if(!reduceMotion)this.start();
-    if("IntersectionObserver"in window){this.observer=new IntersectionObserver(entries=>{entries.forEach(e=>e.isIntersecting?this.start():this.stop())},{threshold:.02});this.observer.observe(canvas.closest(".film-scene"));}
   }
   resize(){const rect=this.canvas.getBoundingClientRect();this.w=Math.max(1,rect.width);this.h=Math.max(1,rect.height);this.dpr=Math.min(window.devicePixelRatio||1,2);this.canvas.width=Math.round(this.w*this.dpr);this.canvas.height=Math.round(this.h*this.dpr);this.ctx.setTransform(this.dpr,0,0,this.dpr,0,0);this.draw(this.time)}
   start(){if(this.running)return;this.running=true;this.last=0;this.frame=requestAnimationFrame(t=>this.tick(t))}
@@ -88,7 +86,14 @@ class LakeScene{
     const haze=c.createLinearGradient(0,h*horizon-h*.04,0,h*horizon+h*.14);haze.addColorStop(0,"transparent");haze.addColorStop(.5,k==="night"?"#9aab9b18":"#e0ddc688");haze.addColorStop(1,"transparent");c.fillStyle=haze;c.fillRect(0,h*horizon-h*.04,w,h*.18);
   }
 }
-const canvases=$$(".scene-canvas").map((canvas,i)=>new LakeScene(canvas,i));
+// Build a single pinned cinema stage. The long runway is the film reel: scroll position drives camera cuts.
+const filmRoot=$("#film"), routeSection=$("#your-route"), filmScenes=$(".film-scene");
+const cinemaStage=document.createElement("div");cinemaStage.className="cinema-stage";cinemaStage.setAttribute("aria-label","西湖电影放映画面");
+const filmRunway=document.createElement("div");filmRunway.className="film-runway";filmRunway.setAttribute("aria-hidden","true");
+filmScenes.forEach((scene,index)=>{cinemaStage.appendChild(scene);const step=document.createElement("div");step.className="film-step";step.dataset.step=String(index);filmRunway.appendChild(step)});
+filmRoot.insertBefore(cinemaStage,filmRoot.firstChild);filmRoot.insertBefore(filmRunway,routeSection);
+filmScenes.forEach((scene,index)=>{scene.style.opacity=index===0?"1":"0";scene.style.transform=index===0?"scale(1)":"scale(1.12)";scene.classList.toggle("is-active",index===0);scene.setAttribute("aria-hidden",String(index!==0))});
+\nconst canvases=$(".scene-canvas").map((canvas,i)=>new LakeScene(canvas,i));
 window.addEventListener("resize",()=>canvases.forEach(scene=>scene.resize()),{passive:true});
 
 function setChoice(group,value){
@@ -118,10 +123,16 @@ function renderRoute(){
 function currentScene(index){
   const labels=$$(".film-scene");$("#progress-label").textContent=labels[index]?.dataset.title||"西湖来信";$("#progress-count").textContent=String(index+1).padStart(2,"0")+" / 05";$("#progress-bar").style.width=((index+1)/5*100)+"%";
 }
-const sceneObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting&&entry.intersectionRatio>.35)currentScene(Number(entry.target.dataset.scene))}),{threshold:[.35,.6]});
-$$(".film-scene").forEach(scene=>sceneObserver.observe(scene));
-$$("[data-next]").forEach(button=>button.addEventListener("click",()=>$("#white-dike").scrollIntoView({behavior:reduceMotion?"auto":"smooth"})));
-$("#replay-film").addEventListener("click",()=>{$("#opening").scrollIntoView({behavior:reduceMotion?"auto":"smooth"});$$(".discovery-card").forEach(el=>el.hidden=true)});
+let activeSceneIndex=0;
+function activateScene(index){
+  index=Math.max(0,Math.min(4,index));activeSceneIndex=index;currentScene(index);
+  filmScenes.forEach((scene,i)=>{const active=i===index;scene.classList.toggle("is-active",active);scene.setAttribute("aria-hidden",String(!active));});
+  if(!reduceMotion)canvases.forEach((scene,i)=>i===index?scene.start():scene.stop());
+}
+activateScene(0);
+
+$$("[data-next]").forEach(button=>button.addEventListener("click",()=>filmRunway.querySelector('[data-step="1"]').scrollIntoView({behavior:reduceMotion?"auto":"smooth"})));
+$("#replay-film").addEventListener("click",()=>{filmRunway.querySelector('[data-step="0"]').scrollIntoView({behavior:reduceMotion?"auto":"smooth"});$$(".discovery-card").forEach(el=>el.hidden=true)});
 $("#back-to-film").addEventListener("click",()=>$("#opening").scrollIntoView({behavior:reduceMotion?"auto":"smooth"}));
 $("#copy-route").addEventListener("click",async()=>{
   const text=["我的西湖慢游路线",...Object.entries(journey).map(([group,key],i)=>["第一天","第二天","第三天"][i]+"："+routeOptions[key].title+"｜"+routeOptions[key].detail)].join("\n");
@@ -146,10 +157,19 @@ $("#sound-toggle").addEventListener("click",async()=>{
   button.setAttribute("aria-pressed",String(enabled));button.querySelector("span").textContent=enabled?"ON":"OFF";
 });
 
-// GSAP is progressive enhancement: the story and all controls work without the CDN.
+// GSAP turns scroll into a continuous camera language: crossfades, lens push-ins and chapter cuts.
 if(window.gsap&&window.ScrollTrigger&&!reduceMotion){
   gsap.registerPlugin(ScrollTrigger);
-  gsap.utils.toArray(".scene-copy,.finale-copy").forEach(copy=>gsap.from(copy,{scrollTrigger:{trigger:copy.closest(".film-scene"),start:"top 68%"},y:28,autoAlpha:0,duration:1.15,ease:"power3.out"}));
-  gsap.utils.toArray(".film-overline").forEach(label=>gsap.from(label,{scrollTrigger:{trigger:label.closest(".film-scene"),start:"top 70%"},letterSpacing:".5em",autoAlpha:0,duration:1.2,ease:"power2.out"}));
+  gsap.set(filmScenes.slice(1),{autoAlpha:0,scale:1.12});
+  filmScenes.forEach((scene,index)=>{if(index===0)return;
+    const previous=filmScenes[index-1],step=filmRunway.querySelector('[data-step="'+index+'"]');
+    const timeline=gsap.timeline({scrollTrigger:{trigger:step,start:"top top",end:"bottom top",scrub:1,onEnter:()=>activateScene(index),onEnterBack:()=>activateScene(index-1),onUpdate:self=>{if(self.progress>.52)activateScene(index);else activateScene(index-1)}}});
+    timeline.to(previous,{autoAlpha:0,scale:1.1,duration:1,ease:"none"},0)
+      .fromTo(scene,{autoAlpha:0,scale:1.12},{autoAlpha:1,scale:1,duration:1,ease:"none"},0)
+      .fromTo(scene.querySelector(".scene-copy,.finale-copy"),{y:34,autoAlpha:0},{y:0,autoAlpha:1,duration:.45,ease:"none"},.48);
+  });
   gsap.from(".route-day",{scrollTrigger:{trigger:".route-result",start:"top 80%"},y:35,autoAlpha:0,stagger:.15,duration:.8,ease:"power3.out"});
+}else{
+  const updateFilm=()=>{const rect=filmRunway.getBoundingClientRect();const progress=Math.max(0,Math.min(4,Math.floor((-rect.top+innerHeight*.45)/innerHeight)));activateScene(progress)};
+  window.addEventListener("scroll",updateFilm,{passive:true});updateFilm();
 }
