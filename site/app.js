@@ -133,7 +133,7 @@ activateScene(0);
 
 $$("[data-next]").forEach(button=>button.addEventListener("click",()=>filmRunway.querySelector('[data-step="1"]').scrollIntoView({behavior:reduceMotion?"auto":"smooth"})));
 $("#replay-film").addEventListener("click",()=>{filmRunway.querySelector('[data-step="0"]').scrollIntoView({behavior:reduceMotion?"auto":"smooth"});$$(".discovery-card").forEach(el=>el.hidden=true)});
-$("#back-to-film").addEventListener("click",()=>$("#opening").scrollIntoView({behavior:reduceMotion?"auto":"smooth"}));
+$("#back-to-film").addEventListener("click",()=>filmRunway.querySelector('[data-step="0"]').scrollIntoView({behavior:reduceMotion?"auto":"smooth"}));
 $("#copy-route").addEventListener("click",async()=>{
   const text=["我的西湖慢游路线",...Object.entries(journey).map(([group,key],i)=>["第一天","第二天","第三天"][i]+"："+routeOptions[key].title+"｜"+routeOptions[key].detail)].join("\n");
   const button=$("#copy-route");
