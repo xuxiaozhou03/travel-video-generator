@@ -3,58 +3,105 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#e8ece2">
-  <meta name="description" content="跟随一张西湖水彩手绘地图，依次漫游三个景点，最后展开全景。">
-  <title>杭州西湖 · 三日慢游</title>
+  <meta name="theme-color" content="#f3f0e7">
+  <meta name="description" content="一场关于杭州西湖的沉浸式旅行绘本。">
+  <title>西湖慢慢游 — 一场湖山之间的旅行</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css">
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/MotionPathPlugin.min.js" defer></script>
   <script src="./app.js" defer></script>
 </head>
 <body>
-  <header class="topbar"><a class="brand" href="#map-journey">慢游指南 <span>WANDER NOTES</span></a><a class="top-link" href="#itinerary">行程一览 ↗</a></header>
-  <main id="top">
-    <section class="map-journey" id="map-journey" aria-label="沿着西湖手绘地图依次游览三个景点">
-      <div class="map-stage">
-        <div class="map-world">
-          <img src="./assets/map-westlake.png" alt="杭州西湖水彩手绘地图" class="journey-map-image">
-          <svg class="journey-route" viewBox="0 0 600 470" preserveAspectRatio="none" aria-hidden="true">
-            <path class="journey-route-halo" d="M130 100 C190 70 210 150 270 170 S360 190 390 255 S340 330 430 365"/>
-            <path class="journey-route-base" d="M130 100 C190 70 210 150 270 170 S360 190 390 255 S340 330 430 365"/>
-            <path class="journey-route-progress" d="M130 100 C190 70 210 150 270 170 S360 190 390 255 S340 330 430 365"/>
-          </svg>
-          <span class="journey-pin" data-pin="0" style="left:21.7%;top:21.3%"><i>01</i><b>断桥 · 白堤</b></span>
-          <span class="journey-pin" data-pin="1" style="left:45%;top:36.2%"><i>02</i><b>雷峰塔</b></span>
-          <span class="journey-pin" data-pin="2" style="left:71.7%;top:77.7%"><i>03</i><b>三潭印月</b></span>
-        </div>
-        <div class="map-title"><span>HANGZHOU · ZHEJIANG</span><strong>沿着西湖，慢慢走</strong></div>
-        <div class="map-story">
-          <article class="map-scene" data-scene="0"><span class="scene-index">01 / FIRST STOP</span><p class="scene-kicker">沿湖而行 · 风从桥上来</p><h1>断桥残雪<br><em>白堤慢步</em></h1><p>从断桥出发，沿白堤走进湖心的风景。柳影、长堤与远山，在脚步里慢慢展开。</p><span class="scene-coordinate">第一站 · 断桥与白堤</span></article>
-          <article class="map-scene" data-scene="1"><span class="scene-index">02 / SECOND STOP</span><p class="scene-kicker">夕照入画 · 湖山有约</p><h2>雷峰塔<br><em>南屏晚钟</em></h2><p>镜头沿湖岸向南。登高远望，塔影与湖光相映，傍晚的西湖有另一种安静。</p><span class="scene-coordinate">第二站 · 雷峰塔</span></article>
-          <article class="map-scene" data-scene="2"><span class="scene-index">03 / THIRD STOP</span><p class="scene-kicker">湖心一望 · 水色温柔</p><h2>三潭印月<br><em>泛舟湖心</em></h2><p>乘船去湖心岛，看水面映着天光。旅程在一片开阔的湖色里，慢慢抵达尾声。</p><span class="scene-coordinate">第三站 · 三潭印月</span></article>
-          <article class="map-scene map-scene--overview" data-scene="3"><span class="scene-index">THE WHOLE PICTURE</span><p class="scene-kicker">镜头拉远 · 旅程全览</p><h2>一湖山色<br><em>尽收眼底</em></h2><p>直到最后，整张西湖手绘地图才完整展开。三处停留、一路湖岸，都在这一眼里连成旅程。</p><span class="scene-coordinate">杭州西湖 · 三处停留 · 全程回望</span></article>
-        </div>
-        <div class="map-progress"><span class="progress-label">SCROLL TO TRAVEL</span><span class="progress-dots"><i class="active"></i><i></i><i></i><i></i></span><span class="progress-step">01 / 04</span></div>
-        <div class="map-vignette"></div>
+  <div class="grain" aria-hidden="true"></div>
+  <header class="site-header">
+    <a class="wordmark" href="#home"><span class="wordmark-seal">湖</span><span>西湖慢慢游<small>WEST LAKE JOURNAL</small></span></a>
+    <nav><a href="#map">旅行地图</a><a href="#chapters">沿湖故事</a><a href="#postcards">寄张明信片</a></nav>
+    <a class="header-cta" href="#itinerary">开始漫游 <span>↗</span></a>
+  </header>
+
+  <main id="home">
+    <section class="hero">
+      <div class="hero-wash"></div>
+      <div class="hero-copy">
+        <p class="eyebrow hero-eyebrow"><span></span> HANGZHOU · A SLOW JOURNEY</p>
+        <h1 class="hero-title"><span>湖山之间，</span><span class="title-indent">慢慢<span class="title-accent">游。</span></span></h1>
+        <p class="hero-intro">把时间交给一阵风、一艘船，<br>和西湖边不必赶路的三天。</p>
+        <a class="discover-link" href="#map"><span class="discover-icon">↓</span><span>向下，开启这段旅程</span></a>
       </div>
-    </section>
-    <section class="quote-band"><p>“山外青山楼外楼，<br>西湖歌舞几时休。”</p><span>— 林升《题临安邸》</span></section>
-    <section class="section-wrap itinerary" id="itinerary">
-      <div class="section-heading"><div><p class="eyebrow">THE ITINERARY</p><h2>三天，慢慢走</h2></div><p>每一天只安排一条主线，<br>留一点空白给偶遇。</p></div>
-      <div id="day-list" class="day-list" aria-live="polite"></div>
-    </section>
-    <section class="practical section-wrap">
-      <p class="eyebrow">BEFORE YOU GO</p><h2>出发前的小提醒</h2>
-      <div class="tips-grid">
-        <article><b>01 / 交通</b><p>市区景点建议步行、骑行与公交结合；去灵隐可提前查看景区交通安排。</p></article>
-        <article><b>02 / 预约</b><p>灵隐及热门展馆、寺院等场所的开放和预约规则可能调整，出发前核对官方信息。</p></article>
-        <article><b>03 / 节奏</b><p>西湖边适合早起或傍晚散步。遇到雨天，不妨把行程放慢一些。</p></article>
+      <div class="hero-art">
+        <div class="hero-sun"></div>
+        <div class="hero-stamp">杭州<br><small>三日慢游</small></div>
+        <img src="./assets/map-westlake.png" alt="西湖水彩手绘地图" class="hero-map">
+        <span class="hero-caption">一湖 / 三日 / 很多值得停留的瞬间</span>
       </div>
+      <div class="hero-bottom"><span>30°15′ N&nbsp;&nbsp; 120°09′ E</span><span>SCROLL TO WANDER</span><span>01 — 03</span></div>
+    </section>
+
+    <section class="intro-band">
+      <p class="section-kicker">A NOTE BEFORE THE JOURNEY</p>
+      <p class="intro-quote">“西湖的好处，是你不必做什么。<br><em>只要在湖边，时间就慢了下来。</em>”</p>
+      <span class="intro-aside">写给每一个想慢一点的人</span>
+    </section>
+
+    <section class="map-section" id="map">
+      <div class="section-topline"><span>01 / THE MAP</span><span>FOLLOW THE LAKE</span></div>
+      <div class="map-heading"><p class="eyebrow">YOUR LITTLE COMPASS</p><h2>沿着湖岸，<em>遇见风景</em></h2><p>三处停留，一条慢慢延伸的路线。<br>点亮地图上的印记，看看今天会走到哪里。</p></div>
+      <div class="map-canvas">
+        <div class="map-paper"><img src="./assets/map-westlake.png" alt="杭州西湖手绘地图"></div>
+        <svg class="map-overlay" viewBox="0 0 1000 720" preserveAspectRatio="none" aria-label="西湖旅行路线">
+          <path class="map-route-shadow" d="M205 175 C300 115 345 245 455 280 S620 300 650 410 S730 530 815 555"/>
+          <path class="map-route" d="M205 175 C300 115 345 245 455 280 S620 300 650 410 S730 530 815 555"/>
+          <path class="map-route-glow" d="M205 175 C300 115 345 245 455 280 S620 300 650 410 S730 530 815 555"/>
+          <circle class="route-traveler" r="11" cx="205" cy="175"/>
+        </svg>
+        <button class="map-marker marker-bridge" data-map-stop="0"><i>01</i><span>断桥 · 白堤</span></button>
+        <button class="map-marker marker-pagoda" data-map-stop="1"><i>02</i><span>雷峰塔</span></button>
+        <button class="map-marker marker-island" data-map-stop="2"><i>03</i><span>三潭印月</span></button>
+        <div class="map-compass">N<span>✳</span></div>
+        <div class="map-legend"><span><i></i> 三日漫游路线</span><span>地图仅供行程灵感参考</span></div>
+      </div>
+      <div class="map-footnote"><span>WEST LAKE · HANGZHOU</span><span>慢一点，风景才会跟上你。</span></div>
+    </section>
+
+    <section class="chapters" id="chapters">
+      <div class="chapters-heading"><div><p class="eyebrow">02 / LITTLE STORIES</p><h2>湖边的三种<span>时光</span></h2></div><p>不必把每个景点都打卡。<br>选一个喜欢的角落，多停留一会儿。</p></div>
+      <article class="chapter chapter-one" data-chapter="0">
+        <div class="chapter-image"><img src="./assets/postcard-day-1.jpeg" alt="西湖白堤与湖岸风景" loading="lazy"><span class="image-index">A MORNING WALK · 08:30</span><span class="image-brush"></span></div>
+        <div class="chapter-copy"><p class="chapter-number">STORY 01 <span>·</span> THE BRIDGE</p><h3>清晨的风，<br><em>从断桥吹来。</em></h3><p>趁着人潮还未醒来，沿白堤慢慢走。柳枝轻轻掠过湖面，远山藏在薄雾里。这里适合把手机收起来，只记住风的方向。</p><div class="chapter-meta"><span>推荐停留 1.5 — 2 小时</span><span>步行 · 拍照 · 发呆</span></div><a href="#itinerary" class="text-link">把它放进第一天 <b>↗</b></a></div>
+      </article>
+      <article class="chapter chapter-reverse" data-chapter="1">
+        <div class="chapter-image"><img src="./assets/postcard-day-2.jpeg" alt="西湖湖岸与雷峰塔一带风景" loading="lazy"><span class="image-index">GOLDEN HOUR · 17:20</span><span class="image-brush"></span></div>
+        <div class="chapter-copy"><p class="chapter-number">STORY 02 <span>·</span> THE PAGODA</p><h3>日光落下，<br><em>塔影入湖。</em></h3><p>把脚步交给湖西岸。夕阳慢慢染暖雷峰塔，湖面像铺开一层柔软的金箔。若时间刚好，就在附近找一处临湖的位置坐一坐。</p><div class="chapter-meta"><span>推荐停留 2 小时</span><span>骑行 · 远眺 · 看日落</span></div><a href="#itinerary" class="text-link">把它放进第二天 <b>↗</b></a></div>
+      </article>
+      <article class="chapter chapter-three" data-chapter="2">
+        <div class="chapter-image"><img src="./assets/postcard-day-3.jpeg" alt="西湖湖心岛与水面风景" loading="lazy"><span class="image-index">ON THE WATER · 10:00</span><span class="image-brush"></span></div>
+        <div class="chapter-copy"><p class="chapter-number">STORY 03 <span>·</span> THE ISLAND</p><h3>坐一艘船，<br><em>去湖心看看。</em></h3><p>船行过开阔的湖面，三座石塔静静立在水中。岛上不需要匆忙，绕一小圈，找个地方看看水光，就已经很好。</p><div class="chapter-meta"><span>推荐停留 1.5 小时</span><span>游船 · 湖心岛 · 慢游</span></div><a href="#itinerary" class="text-link">把它放进第三天 <b>↗</b></a></div>
+      </article>
+    </section>
+
+    <section class="postcard-section" id="postcards">
+      <div class="postcard-heading"><p class="eyebrow">03 / GREETINGS FROM HANGZHOU</p><h2>把风景，<em>寄给未来。</em></h2><p>如果这三天是一封信，你想把哪一页寄给自己？</p></div>
+      <div id="day-list" class="postcard-list" aria-live="polite"></div>
+    </section>
+
+    <section class="itinerary-section" id="itinerary">
+      <div class="itinerary-title"><p class="eyebrow">04 / YOUR THREE DAYS</p><h2>三天的<span>慢游提案</span></h2><p>每天一条主线，给偶遇和休息留出余地。</p></div>
+      <div class="itinerary-grid">
+        <article><span>DAY 01</span><h3>断桥白堤<br>· 雷峰夕照</h3><p>从北山街出发，沿白堤、孤山一路向南，傍晚在湖滨或长桥一带看夕阳。</p><small>漫步 / 湖景 / 日落</small></article>
+        <article><span>DAY 02</span><h3>骑行杨公堤<br>· 漫游湖西</h3><p>沿杨公堤慢慢骑行，穿过花港观鱼，在茅家埠附近感受更安静的西湖。</p><small>骑行 / 湿地 / 茶歇</small></article>
+        <article><span>DAY 03</span><h3>灵隐古刹<br>· 龙井茶山</h3><p>上午走访灵隐一带，下午去龙井村喝一杯茶，在山色里结束这趟旅程。</p><small>人文 / 茶山 / 慢下来</small></article>
+      </div>
+      <p class="itinerary-note">出发前请确认景区预约、开放时间及游船班次；天气与交通可能影响实际安排。</p>
+    </section>
+
+    <section class="closing">
+      <div class="closing-wash"></div><p class="eyebrow">UNTIL WE MEET AGAIN</p><h2>愿你走过的路，<br><em>都有湖风作伴。</em></h2><a href="#home">回到旅程的开头 ↑</a><span class="closing-seal">慢</span>
     </section>
   </main>
-  <footer><span>慢游指南 · WANDER NOTES</span><span>把旅程，留一点空白。</span></footer>
+  <footer><span>西湖慢慢游 · WEST LAKE JOURNAL</span><span>MADE FOR THE JOY OF WANDERING</span></footer>
 </body>
 </html>
