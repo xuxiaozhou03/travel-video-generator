@@ -55,3 +55,13 @@ test("mobile layout keeps scene choices and route cards accessible", async ({ pa
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
   expect(overflow).toBe(false);
 });
+
+test("the five chapters live inside one pinned cinema stage", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".cinema-stage .film-scene")).toHaveCount(5);
+  await expect(page.locator(".film-runway .film-step")).toHaveCount(5);
+  const stage = await page.locator(".cinema-stage").evaluate(el => getComputedStyle(el).position);
+  expect(stage).toBe("sticky");
+  const runwayHeight = await page.locator(".film-runway").evaluate(el => el.getBoundingClientRect().height);
+  expect(runwayHeight).toBeGreaterThan(4 * 700);
+});
