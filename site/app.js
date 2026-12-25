@@ -41,10 +41,10 @@ async function loadTrip() {
 }
 
 function initMapInteractions() {
-  $(".map-marker").forEach((marker) => {
+  $$(".map-marker").forEach((marker) => {
     marker.addEventListener("click", () => {
       const index = Number(marker.dataset.mapStop);
-      const target = $(".chapter")[index];
+      const target = $(".chapter[data-chapter=\"" + index + "\"]");
       if (target) target.scrollIntoView({
         behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
         block: "center"
@@ -97,7 +97,7 @@ function initMotion() {
       marker.addEventListener("pointerleave",() => gsap.to(marker,{y:0,scale:1,duration:.3,ease:"power2.out"}));
     });
 
-    $$(".chapter").forEach((chapter,index) => {
+    $$(".chapter").forEach((chapter) => {
       const image = $("img",chapter);
       const copy = $(".chapter-copy",chapter);
       const fromX = chapter.classList.contains("chapter-reverse") ? 55 : -55;
