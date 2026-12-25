@@ -87,7 +87,7 @@ class LakeScene{
   }
 }
 // Build a single pinned cinema stage. The long runway is the film reel: scroll position drives camera cuts.
-const filmRoot=$("#film"), routeSection=$("#your-route"), filmScenes=$(".film-scene");
+const filmRoot=$("#film"), routeSection=$("#your-route"), filmScenes=$$(".film-scene");
 const cinemaStage=document.createElement("div");cinemaStage.className="cinema-stage";cinemaStage.setAttribute("aria-label","西湖电影放映画面");
 const filmRunway=document.createElement("div");filmRunway.className="film-runway";filmRunway.setAttribute("aria-hidden","true");
 filmScenes.forEach((scene,index)=>{cinemaStage.appendChild(scene);const step=document.createElement("div");step.className="film-step";step.dataset.step=String(index);filmRunway.appendChild(step)});
