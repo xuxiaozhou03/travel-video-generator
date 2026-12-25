@@ -40,6 +40,19 @@ async function loadTrip() {
   }
 }
 
+function initMapInteractions() {
+  $(".map-marker").forEach((marker) => {
+    marker.addEventListener("click", () => {
+      const index = Number(marker.dataset.mapStop);
+      const target = $(".chapter")[index];
+      if (target) target.scrollIntoView({
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+        block: "center"
+      });
+    });
+  });
+}
+
 function initMotion() {
   if (!window.gsap || !window.ScrollTrigger) return;
   gsap.registerPlugin(ScrollTrigger);
@@ -80,10 +93,6 @@ function initMotion() {
 
     $$(".map-marker").forEach((marker,index) => {
       gsap.from(marker,{scrollTrigger:{trigger:".map-canvas",start:"top 72%"},scale:.4,autoAlpha:0,duration:.65,delay:index*.18,ease:"back.out(2)"});
-      marker.addEventListener("click",() => {
-        const target = $$(".chapter")[index];
-        if (target) target.scrollIntoView({behavior:"smooth",block:"center"});
-      });
       marker.addEventListener("pointerenter",() => gsap.to(marker,{y:-5,scale:1.07,duration:.25,ease:"power2.out"}));
       marker.addEventListener("pointerleave",() => gsap.to(marker,{y:0,scale:1,duration:.3,ease:"power2.out"}));
     });
@@ -113,8 +122,12 @@ function animatePostcards() {
 }
 
 if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded",initMotion,{once:true});
+  document.addEventListener("DOMContentLoaded", () => {
+    initMapInteractions();
+    initMotion();
+  }, { once: true });
 } else {
+  initMapInteractions();
   initMotion();
 }
 loadTrip();
