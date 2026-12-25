@@ -1,142 +1,155 @@
-const $ = (selector, root=document) => root.querySelector(selector);
-const $$ = (selector, root=document) => [...root.querySelectorAll(selector)];
+const $ = (s, root=document) => root.querySelector(s);
+const $$ = (s, root=document) => [...root.querySelectorAll(s)];
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const journey = { morning: "walk", evening: "nightwalk", island: "poetry" };
+const choices = {
+  morning: {walk:"沿白堤慢慢走",boat:"先坐船看湖面"},
+  evening: {nightwalk:"湖边夜色与灯影",teahouse:"找间茶室坐一会儿"},
+  island: {poetry:"一段关于西湖的诗",route:"一条自己的湖上路线"}
+};
+const routeOptions = {
+  walk: {title:"白堤与湖岸散步",detail:"断桥残雪 → 白堤 → 平湖秋月",tip:"步行约 1.5 小时"},
+  boat: {title:"从湖面认识西湖",detail:"湖滨码头 → 湖心岛 → 三潭印月",tip:"留意当日游船航线与末班时间"},
+  nightwalk: {title:"把夜色留给湖边",detail:"长桥公园 → 雷峰塔远眺 → 南山路",tip:"日落时间随季节变化"},
+  teahouse: {title:"在茶香里停一停",detail:"花港观鱼 → 太子湾 → 湖畔茶室",tip:"茶室营业时间请出发前确认"},
+  poetry: {title:"带走一首西湖的诗",detail:"苏堤春晓 → 曲院风荷 → 孤山",tip:"适合慢走与阅读"},
+  route: {title:"给自己一条湖上路线",detail:"花港码头 → 小瀛洲 → 湖心亭",tip:"船线与登岛安排以现场公告为准"}
+};
 
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, (char) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+function seeded(seed){let x=seed>>>0;return()=>{x=(x*1664525+1013904223)>>>0;return x/4294967296}}
+function path(ctx,points){ctx.beginPath();ctx.moveTo(points[0][0],points[0][1]);for(let i=1;i<points.length;i++)ctx.lineTo(points[i][0],points[i][1]);ctx.closePath()}
+function mountain(ctx,w,h,base,peaks,color,alpha=1){
+  ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(0,h*base);
+  peaks.forEach(([x,y],i)=>{if(i===0)ctx.lineTo(w*x,h*y);else ctx.quadraticCurveTo(w*(peaks[i-1][0]+x)/2,h*(peaks[i-1][1]+y)/2,w*x,h*y)});
+  ctx.lineTo(w,h*base);ctx.lineTo(w,h);ctx.lineTo(0,h);ctx.closePath();ctx.fill();ctx.restore();
 }
-
-function renderPostcard(day, index) {
-  const stops = (day.stops || []).map(stop => `<span class="postcard-stop">${escapeHTML(stop)}</span>`).join("");
-  return `<article class="postcard">
-    <div class="postcard-photo">
-      <img src="${escapeHTML(day.image)}" alt="${escapeHTML(day.imageAlt || day.title)}" loading="lazy"
-        onerror="this.closest('.postcard-photo').classList.add('image-missing');this.remove()">
-      <span class="postcard-day-stamp">DAY 0${index+1}</span>
-      <span class="postcard-photo-caption">A LITTLE JOURNEY IN HANGZHOU</span>
-    </div>
-    <div class="postcard-paper">
-      <div class="postcard-topline"><span>WEST LAKE · HANGZHOU</span><span>POSTCARD / 00${index+1}</span></div>
-      <p class="postcard-kicker">ONE DAY, ONE STORY</p>
-      <h3>${escapeHTML(day.title)}</h3>
-      <p class="postcard-description">${escapeHTML(day.description)}</p>
-      <div class="postcard-stops">${stops}</div>
-      <div class="postcard-bottomline"><span>寄自杭州的一张明信片</span><span class="postcard-postmark">慢 · 游</span></div>
-    </div>
-  </article>`;
-}
-
-async function loadTrip() {
-  const container = $("#day-list");
-  if (!container) return;
-  try {
-    const response = await fetch("./data/trip.json");
-    if (!response.ok) throw new Error("trip data unavailable");
-    const trip = await response.json();
-    container.innerHTML = trip.days.map(renderPostcard).join("");
-    if (window.gsap && window.ScrollTrigger) animatePostcards();
-  } catch (error) {
-    container.innerHTML = '<p class="load-error">行程明信片暂时无法载入，请稍后再试。</p>';
-    console.error(error);
+class LakeScene{
+  constructor(canvas,index){
+    this.canvas=canvas;this.ctx=canvas.getContext("2d");this.kind=canvas.dataset.art;this.index=index;this.w=0;this.h=0;this.dpr=1;this.time=0;this.running=false;this.last=0;this.random=seeded(index+29);
+    this.mist=Array.from({length:14},()=>({x:this.random(),y:.42+this.random()*.3,r:.025+this.random()*.055,s:.4+this.random()*.8}));
+    this.stars=Array.from({length:90},()=>({x:this.random(),y:this.random()*.42,a:.15+this.random()*.6,p:this.random()*6}));
+    this.resize();this.draw(0);
+    if(!reduceMotion)this.start();
+    if("IntersectionObserver"in window){this.observer=new IntersectionObserver(entries=>{entries.forEach(e=>e.isIntersecting?this.start():this.stop())},{threshold:.02});this.observer.observe(canvas.closest(".film-scene"));}
+  }
+  resize(){const rect=this.canvas.getBoundingClientRect();this.w=Math.max(1,rect.width);this.h=Math.max(1,rect.height);this.dpr=Math.min(window.devicePixelRatio||1,2);this.canvas.width=Math.round(this.w*this.dpr);this.canvas.height=Math.round(this.h*this.dpr);this.ctx.setTransform(this.dpr,0,0,this.dpr,0,0);this.draw(this.time)}
+  start(){if(this.running)return;this.running=true;this.last=0;this.frame=requestAnimationFrame(t=>this.tick(t))}
+  stop(){this.running=false;if(this.frame)cancelAnimationFrame(this.frame)}
+  tick(now){if(!this.running)return;const dt=this.last?Math.min((now-this.last)/1000,.05):0;this.last=now;this.time+=dt;this.draw(this.time);this.frame=requestAnimationFrame(t=>this.tick(t))}
+  draw(t){
+    const c=this.ctx,w=this.w,h=this.h,k=this.kind;const horizon=k==="dawn"?.49:k==="sunset"?.51:k==="night"?.48:.47;
+    const palettes={
+      dawn:["#172b32","#47636a","#a9b8ac","#d9c9a7","#7b9992","#d4d1b8"],
+      bridge:["#182c31","#3e6260","#9baea0","#c6c6a4","#5e897e","#d5d1b5"],
+      sunset:["#242d36","#725d58","#d5a16f","#edc68d","#b8795e","#e7c99d"],
+      island:["#111f2a","#354c59","#879c9b","#c4c1aa","#6f9290","#d6c9a7"],
+      night:["#0b1723","#1c3441","#536c72","#9a9c87","#3e6262","#d1b77d"]
+    }[k];
+    const sky=c.createLinearGradient(0,0,0,h);sky.addColorStop(0,palettes[0]);sky.addColorStop(.52,palettes[1]);sky.addColorStop(1,palettes[2]);c.fillStyle=sky;c.fillRect(0,0,w,h);
+    if(k==="night"||k==="island"){this.stars.forEach(s=>{const a=s.a*(.7+.3*Math.sin(t*.7+s.p));c.fillStyle="rgba(245,229,192,"+a+")";c.beginPath();c.arc(s.x*w,s.y*h,1.05,0,Math.PI*2);c.fill()})}
+    const sunX=k==="sunset"?.73:k==="night"||k==="island"?.72:.68,sunY=k==="sunset"?.38:k==="night"||k==="island"?.27:.29;
+    const glow=c.createRadialGradient(w*sunX,h*sunY,1,w*sunX,h*sunY,w*.24);glow.addColorStop(0,k==="night"||k==="island"?"#e6d6ad55":palettes[3]+"aa");glow.addColorStop(1,"transparent");c.fillStyle=glow;c.fillRect(0,0,w,h*.8);
+    c.fillStyle=k==="night"||k==="island"?"#e9dfc4":"#f1d6a8";c.globalAlpha=k==="dawn"?.55:k==="bridge"?.42:.9;c.beginPath();c.arc(w*sunX,h*sunY,k==="night"||k==="island"?w*.035:w*.047,0,Math.PI*2);c.fill();c.globalAlpha=1;
+    mountain(c,w,h,.62,[[0,.53],[.09,.35],[.18,.47],[.29,.31],[.39,.5],[.52,.34],[.63,.48],[.76,.29],[.88,.44],[1,.32]],palettes[2],.38);
+    mountain(c,w,h,.66,[[0,.6],[.12,.45],[.23,.56],[.36,.39],[.49,.55],[.62,.4],[.76,.56],[.88,.42],[1,.54]],palettes[1],.65);
+    mountain(c,w,h,.7,[[0,.66],[.15,.57],[.28,.64],[.43,.52],[.57,.66],[.72,.53],[.86,.64],[1,.56]],palettes[4],.8);
+    const water=c.createLinearGradient(0,h*horizon,0,h);water.addColorStop(0,palettes[4]);water.addColorStop(1,k==="night"?"#0b1c25":"#304f50");c.fillStyle=water;c.fillRect(0,h*horizon,w,h*(1-horizon));
+    // A restrained, broken reflection rather than a flat gradient.
+    for(let i=0;i<35;i++){const y=h*(horizon+.035+i*.012),width=(w*.035+i*w*.003)*(0.65+.35*Math.sin(t*.8+i));const x=w*sunX-width/2+Math.sin(i*2+t*.3)*w*.012;c.globalAlpha=(1-i/42)*.17;c.strokeStyle=k==="night"?"#e6d3a3":palettes[3];c.lineWidth=i%4===0?2:1;c.beginPath();c.moveTo(x,y);c.lineTo(x+width,y+Math.sin(t+i)*1.2);c.stroke()}c.globalAlpha=1;
+    // Far shore, willow rhythm and soft haze.
+    c.strokeStyle=palettes[5];c.globalAlpha=.35;c.lineWidth=1;c.beginPath();c.moveTo(0,h*.64);c.quadraticCurveTo(w*.5,h*.61,w,h*.65);c.stroke();c.globalAlpha=1;
+    if(k==="bridge"||k==="dawn"){
+      // White causeway and its low arched bridge.
+      c.fillStyle="#b8b59f";c.globalAlpha=.78;path(c,[[0,h*.64],[w*.18,h*.625],[w*.35,h*.64],[w*.53,h*.635],[w*.68,h*.65],[w*.68,h*.665],[w*.5,h*.653],[w*.32,h*.66],[w*.15,h*.645],[0,h*.66]]);c.fill();c.globalAlpha=1;
+      c.strokeStyle="#d5c9aa";c.lineWidth=Math.max(2,w*.003);c.beginPath();c.moveTo(w*.34,h*.64);c.quadraticCurveTo(w*.41,h*.55,w*.49,h*.64);c.stroke();
+      // Willow trees: slender trunks and hanging brush strokes.
+      for(let i=0;i<10;i++){const x=w*(.04+i*.065),y=h*(.615+Math.sin(i)*.008);c.strokeStyle="#273f39";c.lineWidth=2;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+5,y-h*.06,x+2,y-h*.13);c.stroke();for(let j=0;j<5;j++){c.strokeStyle="#8fa18a";c.globalAlpha=.52;c.lineWidth=1.4;c.beginPath();c.moveTo(x+2,y-h*.11);c.quadraticCurveTo(x+(j-2)*7,y-h*(.08+j*.004),x+(j-2)*11,y-h*.025);c.stroke()}c.globalAlpha=1}
+    }
+    if(k==="sunset"||k==="night"){
+      // Leifeng pagoda silhouette, readable but painterly.
+      const x=w*.72,y=h*.57,s=Math.min(w,h)*.34;c.save();c.translate(x,y);c.fillStyle=k==="night"?"#101f24":"#34413d";
+      c.fillRect(-s*.035,-s*.82,s*.07,s*.8);
+      for(let level=0;level<5;level++){const yy=-s*(.72-level*.16),ww=s*(.16+level*.105);c.beginPath();c.moveTo(-ww,yy);c.lineTo(0,yy-s*.09);c.lineTo(ww,yy);c.lineTo(ww*.88,yy+s*.025);c.lineTo(-ww*.88,yy+s*.025);c.closePath();c.fill();c.fillRect(-ww*.72,yy+s*.025,ww*1.44,s*.105)}
+      c.beginPath();c.moveTo(-s*.04,-s*.81);c.lineTo(0,-s*.96);c.lineTo(s*.04,-s*.81);c.fill();c.restore();
+      // shoreline trees
+      for(let i=0;i<15;i++){const x=w*(.45+i*.045),y=h*(.68+Math.sin(i*2)*.012),r=h*(.025+(i%3)*.008);c.fillStyle="#172b2a";c.beginPath();c.arc(x,y-r*.3,r,0,Math.PI*2);c.fill();c.fillRect(x-1,y-r*.2,3,r*1.4)}
+    }
+    if(k==="island"){
+      // Three small stone lanterns on the island, each with a reflection.
+      for(let i=0;i<3;i++){const x=w*(.48+i*.085),y=h*(.66+Math.sin(i)*.008),s=h*.08;c.fillStyle="#293f40";c.fillRect(x-s*.12,y-s*.65,s*.24,s*.65);c.fillRect(x-s*.24,y-s*.7,s*.48,s*.09);c.fillRect(x-s*.18,y-s*.82,s*.36,s*.12);c.fillStyle="#e7d8b2";c.globalAlpha=.75;c.beginPath();c.arc(x,y-s*.72,s*.025,0,Math.PI*2);c.fill();c.globalAlpha=1;c.strokeStyle="#d3bd8d66";c.lineWidth=1;c.beginPath();c.moveTo(x,y+3);c.lineTo(x+Math.sin(t+i)*5,y+s*.55);c.stroke()}
+    }
+    // A tiny boat: a moving brushstroke that gives the lake scale.
+    const bx=w*(.25+((t*.012)%1)*.55),by=h*(.73+Math.sin(t*.6)*.008);c.save();c.translate(bx,by);c.fillStyle="#172d31";c.beginPath();c.moveTo(-w*.025,0);c.quadraticCurveTo(0,h*.018,w*.025,0);c.lineTo(w*.018,h*.009);c.lineTo(-w*.018,h*.009);c.fill();c.strokeStyle="#d5c6a5";c.lineWidth=1;c.beginPath();c.moveTo(0,0);c.lineTo(0,-h*.045);c.stroke();c.restore();
+    // Mist bands drift slowly across the water and the lower mountain slopes.
+    this.mist.forEach((m,i)=>{const x=((m.x*w+t*m.s*4)%(w*1.3))-w*.15,y=m.y*h+Math.sin(t*.18+i)*h*.008;const g=c.createRadialGradient(x,y,0,x,y,m.r*w);g.addColorStop(0,k==="night"?"#a5b9b355":"#e2dfc7aa");g.addColorStop(1,"transparent");c.fillStyle=g;c.fillRect(x-m.r*w,y-m.r*w*.45,m.r*w*2,m.r*w*.9)});
+    // Water ripple strokes: sparse, irregular, never a tiled pattern.
+    for(let i=0;i<24;i++){const x=(i*137%997)/997*w,y=h*(.69+(i%8)*.036),len=w*(.008+(i%5)*.004),offset=Math.sin(t*.7+i*3)*2;c.strokeStyle=k==="night"?"#d6c49a":"#c3d0bb";c.globalAlpha=.1+(i%3)*.035;c.lineWidth=1;c.beginPath();c.moveTo(x-len,y+offset);c.quadraticCurveTo(x,y+offset-1,x+len,y+offset);c.stroke()}c.globalAlpha=1;
+    // Fine atmospheric wash at the horizon.
+    const haze=c.createLinearGradient(0,h*horizon-h*.04,0,h*horizon+h*.14);haze.addColorStop(0,"transparent");haze.addColorStop(.5,k==="night"?"#9aab9b18":"#e0ddc688");haze.addColorStop(1,"transparent");c.fillStyle=haze;c.fillRect(0,h*horizon-h*.04,w,h*.18);
   }
 }
+const canvases=$$(".scene-canvas").map((canvas,i)=>new LakeScene(canvas,i));
+window.addEventListener("resize",()=>canvases.forEach(scene=>scene.resize()),{passive:true});
 
-function initMapInteractions() {
-  $$(".map-marker").forEach((marker) => {
-    marker.addEventListener("click", () => {
-      const index = Number(marker.dataset.mapStop);
-      const target = $(".chapter[data-chapter=\"" + index + "\"]");
-      if (target) target.scrollIntoView({
-        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
-        block: "center"
-      });
-    });
-  });
+function setChoice(group,value){
+  journey[group]=value;
+  const buttons=$$('[data-choice]',$("#choice-"+group));
+  buttons.forEach(button=>{const selected=button.dataset.choice===value;button.classList.toggle("selected",selected);button.setAttribute("aria-pressed",String(selected))});
+  updateRecap();
 }
+$$("[data-choice]").forEach(button=>button.addEventListener("click",()=>{const group=button.closest(".scene-choice").id.replace("choice-","");setChoice(group,button.dataset.choice);button.animate?.([{transform:"translateY(0)"},{transform:"translateY(-3px)"},{transform:"translateY(0)"}],{duration:260})}));
 
-function initMotion() {
-  if (!window.gsap || !window.ScrollTrigger) return;
+$$("[data-reveal]").forEach(button=>button.addEventListener("click",()=>{
+  const panel=$("#reveal-"+button.dataset.reveal);if(!panel)return;
+  const opening=panel.hidden;panel.hidden=!opening;button.setAttribute("aria-expanded",String(opening));button.querySelector("span").textContent=opening?"−":"＋";
+  if(opening&&window.gsap&&!reduceMotion)gsap.fromTo(panel,{autoAlpha:0,y:12},{autoAlpha:1,y:0,duration:.45,ease:"power2.out"});
+}));
+function updateRecap(){
+  const values=Object.entries(journey).map(([group,value])=>choices[group][value]);
+  const recap=$("#journey-recap");if(recap)recap.innerHTML='<span>YOUR STORY</span><strong>'+values.join(" · ")+'</strong>';
+  renderRoute();
+}
+function renderRoute(){
+  const selected=[journey.morning,journey.evening,journey.island];
+  const names=["DAY 01 · 清晨","DAY 02 · 黄昏","DAY 03 · 湖心"];
+  const html=selected.map((key,i)=>{const item=routeOptions[key];return '<article class="route-day"><span>'+names[i]+'</span><h3>'+item.title+'</h3><p>'+item.detail+'</p><small>'+item.tip+'</small></article>'}).join("");
+  const target=$("#route-result");if(target)target.innerHTML=html;
+}
+function currentScene(index){
+  const labels=$$(".film-scene");$("#progress-label").textContent=labels[index]?.dataset.title||"西湖来信";$("#progress-count").textContent=String(index+1).padStart(2,"0")+" / 05";$("#progress-bar").style.width=((index+1)/5*100)+"%";
+}
+const sceneObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting&&entry.intersectionRatio>.35)currentScene(Number(entry.target.dataset.scene))}),{threshold:[.35,.6]});
+$$(".film-scene").forEach(scene=>sceneObserver.observe(scene));
+$$("[data-next]").forEach(button=>button.addEventListener("click",()=>$("#white-dike").scrollIntoView({behavior:reduceMotion?"auto":"smooth"})));
+$("#replay-film").addEventListener("click",()=>{$("#opening").scrollIntoView({behavior:reduceMotion?"auto":"smooth"});$$(".discovery-card").forEach(el=>el.hidden=true)});
+$("#back-to-film").addEventListener("click",()=>$("#opening").scrollIntoView({behavior:reduceMotion?"auto":"smooth"}));
+$("#copy-route").addEventListener("click",async()=>{
+  const text=["我的西湖慢游路线",...Object.entries(journey).map(([group,key],i)=>["第一天","第二天","第三天"][i]+"："+routeOptions[key].title+"｜"+routeOptions[key].detail)].join("\n");
+  const button=$("#copy-route");
+  try{await navigator.clipboard.writeText(text);button.textContent="已复制路线 ✓"}catch{button.textContent="请手动选择路线文字"}
+});
+renderRoute();updateRecap();
+
+// The sound control creates a very quiet, opt-in ambient bed. Nothing plays before a user gesture.
+let audioContext=null,ambientNodes=null;
+$("#sound-toggle").addEventListener("click",async()=>{
+  const button=$("#sound-toggle"),enabled=button.getAttribute("aria-pressed")!=="true";
+  if(enabled){
+    const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)return;
+    audioContext=audioContext||new AudioCtx();await audioContext.resume();
+    const buffer=audioContext.createBuffer(1,audioContext.sampleRate*2,audioContext.sampleRate),data=buffer.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*.12;
+    const noise=audioContext.createBufferSource();noise.buffer=buffer;noise.loop=true;
+    const filter=audioContext.createBiquadFilter();filter.type="lowpass";filter.frequency.value=420;
+    const gain=audioContext.createGain();gain.gain.setValueAtTime(0,audioContext.currentTime);gain.gain.linearRampToValueAtTime(.055,audioContext.currentTime+1.8);
+    noise.connect(filter).connect(gain).connect(audioContext.destination);noise.start();ambientNodes={noise,gain};
+  }else if(ambientNodes){ambientNodes.gain.gain.setTargetAtTime(0,audioContext.currentTime,.25);ambientNodes.noise.stop(audioContext.currentTime+1);ambientNodes=null}
+  button.setAttribute("aria-pressed",String(enabled));button.querySelector("span").textContent=enabled?"ON":"OFF";
+});
+
+// GSAP is progressive enhancement: the story and all controls work without the CDN.
+if(window.gsap&&window.ScrollTrigger&&!reduceMotion){
   gsap.registerPlugin(ScrollTrigger);
-  if (window.MotionPathPlugin) gsap.registerPlugin(MotionPathPlugin);
-  const mm = gsap.matchMedia();
-
-  mm.add("(prefers-reduced-motion: no-preference)", () => {
-    const mobile = window.matchMedia("(max-width: 800px)").matches;
-    const hero = $(".hero");
-    if (hero) {
-      const intro = $$(".hero-copy > *", hero);
-      gsap.from(intro, {y:34,autoAlpha:0,duration:1.05,stagger:.12,ease:"power3.out",delay:.15});
-      gsap.from(".hero-art", {y:45,rotate:4,scale:.92,autoAlpha:0,duration:1.5,ease:"power3.out",delay:.35});
-      gsap.to(".hero-sun", {scale:1.13,rotate:12,duration:7,repeat:-1,yoyo:true,ease:"sine.inOut"});
-      gsap.to(".hero-map", {y:-10,rotate:-.7,duration:5,repeat:-1,yoyo:true,ease:"sine.inOut"});
-      gsap.to(".hero-stamp", {rotate:18,duration:4,repeat:-1,yoyo:true,ease:"sine.inOut"});
-    }
-
-    gsap.from(".intro-quote", {scrollTrigger:{trigger:".intro-band",start:"top 75%"},y:35,autoAlpha:0,duration:1.1,ease:"power3.out"});
-    gsap.from(".map-heading > *", {scrollTrigger:{trigger:".map-heading",start:"top 78%"},y:25,autoAlpha:0,duration:.8,stagger:.13,ease:"power2.out"});
-
-    const route = $(".map-route");
-    const glow = $(".map-route-glow");
-    const traveler = $(".route-traveler");
-    if (route && traveler) {
-      const length = route.getTotalLength();
-      gsap.set(route,{strokeDasharray:length,strokeDashoffset:length});
-      gsap.set(glow,{strokeDasharray:"1 28"});
-      const mapTl = gsap.timeline({scrollTrigger:{trigger:".map-canvas",start:"top 72%",end:"bottom 42%",scrub:1}});
-      mapTl.to(route,{strokeDashoffset:0,ease:"none",duration:1},0);
-      if (window.MotionPathPlugin) {
-        mapTl.to(traveler,{motionPath:{path:route,align:route,alignOrigin:[.5,.5],autoRotate:false},ease:"none",duration:1},0);
-      } else {
-        mapTl.to(traveler,{attr:{cx:815,cy:555},ease:"none",duration:1},0);
-      }
-      mapTl.to(glow,{opacity:1,duration:.3},.15);
-    }
-
-    $$(".map-marker").forEach((marker,index) => {
-      gsap.from(marker,{scrollTrigger:{trigger:".map-canvas",start:"top 72%"},scale:.4,autoAlpha:0,duration:.65,delay:index*.18,ease:"back.out(2)"});
-      marker.addEventListener("pointerenter",() => gsap.to(marker,{y:-5,scale:1.07,duration:.25,ease:"power2.out"}));
-      marker.addEventListener("pointerleave",() => gsap.to(marker,{y:0,scale:1,duration:.3,ease:"power2.out"}));
-    });
-
-    $$(".chapter").forEach((chapter) => {
-      const image = $("img",chapter);
-      const copy = $(".chapter-copy",chapter);
-      const fromX = chapter.classList.contains("chapter-reverse") ? 55 : -55;
-      gsap.from(copy,{scrollTrigger:{trigger:chapter,start:"top 72%",toggleActions:"play none none reverse"},x:fromX,y:20,autoAlpha:0,duration:1,ease:"power3.out"});
-      if (image) {
-        gsap.from(image,{scrollTrigger:{trigger:chapter,start:"top bottom",end:"bottom top",scrub:1},scale:1.18,yPercent:mobile?0:8,ease:"none"});
-      }
-      gsap.from($(".chapter-number",chapter),{scrollTrigger:{trigger:chapter,start:"top 75%"},letterSpacing:".5em",autoAlpha:0,duration:.8,delay:.12,ease:"power2.out"});
-    });
-
-    gsap.from(".postcard-heading > *",{scrollTrigger:{trigger:".postcard-section",start:"top 70%"},y:25,autoAlpha:0,stagger:.12,duration:.8,ease:"power2.out"});
-    gsap.from(".itinerary-title > *",{scrollTrigger:{trigger:".itinerary-section",start:"top 72%"},y:25,autoAlpha:0,stagger:.12,duration:.8,ease:"power2.out"});
-    gsap.from(".itinerary-grid article",{scrollTrigger:{trigger:".itinerary-grid",start:"top 78%"},y:45,autoAlpha:0,stagger:.18,duration:.9,ease:"power3.out"});
-    gsap.from(".closing h2",{scrollTrigger:{trigger:".closing",start:"top 72%"},y:40,autoAlpha:0,duration:1.1,ease:"power3.out"});
-  });
+  gsap.utils.toArray(".scene-copy,.finale-copy").forEach(copy=>gsap.from(copy,{scrollTrigger:{trigger:copy.closest(".film-scene"),start:"top 68%"},y:28,autoAlpha:0,duration:1.15,ease:"power3.out"}));
+  gsap.utils.toArray(".film-overline").forEach(label=>gsap.from(label,{scrollTrigger:{trigger:label.closest(".film-scene"),start:"top 70%"},letterSpacing:".5em",autoAlpha:0,duration:1.2,ease:"power2.out"}));
+  gsap.from(".route-day",{scrollTrigger:{trigger:".route-result",start:"top 80%"},y:35,autoAlpha:0,stagger:.15,duration:.8,ease:"power3.out"});
 }
-
-function animatePostcards() {
-  if (!window.gsap || !window.ScrollTrigger) return;
-  const motion = gsap.matchMedia();
-  motion.add("(prefers-reduced-motion: no-preference)", () => {
-    gsap.from(".postcard",{
-      scrollTrigger:{trigger:".postcard-list",start:"top 78%"},
-      y:65,rotate:0,autoAlpha:0,stagger:.22,duration:1,ease:"power3.out"
-    });
-    gsap.from(".postcard-paper > *",{
-      scrollTrigger:{trigger:".postcard-list",start:"top 72%"},
-      y:18,autoAlpha:0,stagger:.08,duration:.7,delay:.2,ease:"power2.out"
-    });
-  });
-}
-
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", () => {
-    initMapInteractions();
-    initMotion();
-  }, { once: true });
-} else {
-  initMapInteractions();
-  initMotion();
-}
-loadTrip();
