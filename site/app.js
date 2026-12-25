@@ -117,8 +117,17 @@ function initMotion() {
 
 function animatePostcards() {
   if (!window.gsap || !window.ScrollTrigger) return;
-  gsap.from(".postcard",{scrollTrigger:{trigger:".postcard-list",start:"top 78%"},y:65,rotate:0,autoAlpha:0,stagger:.22,duration:1,ease:"power3.out"});
-  gsap.from(".postcard-paper > *",{scrollTrigger:{trigger:".postcard-list",start:"top 72%"},y:18,autoAlpha:0,stagger:.08,duration:.7,delay:.2,ease:"power2.out"});
+  const motion = gsap.matchMedia();
+  motion.add("(prefers-reduced-motion: no-preference)", () => {
+    gsap.from(".postcard",{
+      scrollTrigger:{trigger:".postcard-list",start:"top 78%"},
+      y:65,rotate:0,autoAlpha:0,stagger:.22,duration:1,ease:"power3.out"
+    });
+    gsap.from(".postcard-paper > *",{
+      scrollTrigger:{trigger:".postcard-list",start:"top 72%"},
+      y:18,autoAlpha:0,stagger:.08,duration:.7,delay:.2,ease:"power2.out"
+    });
+  });
 }
 
 if (document.readyState === "loading") {
