@@ -1,0 +1,13 @@
+{
+  "name": "travel-video-generator",
+  "private": true,
+  "version": "0.1.0",
+  "description": "杭州西湖沉浸式旅行绘本的浏览器端质量检查",
+  "scripts": {
+    "test": "playwright test",
+    "test:ui": "playwright test --ui"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.57.0"
+  }
+}
