@@ -94,7 +94,7 @@ filmScenes.forEach((scene,index)=>{cinemaStage.appendChild(scene);const step=doc
 filmRoot.insertBefore(cinemaStage,filmRoot.firstChild);filmRoot.insertBefore(filmRunway,routeSection);
 filmScenes.forEach((scene,index)=>{scene.style.opacity=index===0?"1":"0";scene.style.transform=index===0?"scale(1)":"scale(1.12)";scene.classList.toggle("is-active",index===0);scene.setAttribute("aria-hidden",String(index!==0))});
 
-const canvases=$(".scene-canvas").map((canvas,i)=>new LakeScene(canvas,i));
+const canvases=$$(".scene-canvas").map((canvas,i)=>new LakeScene(canvas,i));
 window.addEventListener("resize",()=>canvases.forEach(scene=>scene.resize()),{passive:true});
 
 function setChoice(group,value){
