@@ -46,53 +46,74 @@ function initMapJourney() {
   const scenes = gsap.utils.toArray(".map-scene");
   const pins = gsap.utils.toArray(".journey-pin");
   const progressPath = section?.querySelector(".journey-route-progress");
-  if (!section || !stage || !world || !window.gsap || !window.ScrollTrigger) return;
+  const dots = gsap.utils.toArray(".progress-dots i");
+  if (!section || !stage || !world || !progressPath || !window.gsap || !window.ScrollTrigger) return;
+
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    scenes.forEach((scene) => { scene.style.position = "relative"; scene.style.opacity = "1"; scene.style.visibility = "visible"; });
+    return;
+  }
 
   gsap.registerPlugin(ScrollTrigger);
   const pathLength = progressPath.getTotalLength();
   gsap.set(progressPath, { strokeDasharray: pathLength, strokeDashoffset: pathLength });
-  gsap.set(scenes, { autoAlpha: 0, y: 24 });
+  gsap.set(scenes, { autoAlpha: 0, y: 18 });
   gsap.set(scenes[0], { autoAlpha: 1, y: 0 });
-  gsap.set(pins, { scale: 0.82, autoAlpha: 0.45, transformOrigin: "50% 50%" });
-  gsap.set(pins[0], { scale: 1.08, autoAlpha: 1 });
+  gsap.set(pins, { scale: 0.78, autoAlpha: 0.22, transformOrigin: "50% 50%" });
+  gsap.set(pins[0], { scale: 1.12, autoAlpha: 1 });
 
   const focalPoints = [
-    { x: 0.217, y: 0.213, scale: 2.35 },
-    { x: 0.45, y: 0.362, scale: 2.5 },
-    { x: 0.717, y: 0.777, scale: 2.35 }
+    { x: 0.217, y: 0.213, scale: 2.55 },
+    { x: 0.45, y: 0.362, scale: 2.6 },
+    { x: 0.717, y: 0.777, scale: 2.5 }
   ];
   const cameraPosition = (point) => {
     const width = world.clientWidth;
     const height = world.clientHeight;
-    return { x: (0.5 - point.x) * width * point.scale, y: (0.5 - point.y) * height * point.scale, scale: point.scale };
+    return {
+      x: (0.5 - point.x) * width * point.scale,
+      y: (0.5 - point.y) * height * point.scale,
+      scale: point.scale
+    };
   };
+  const firstCamera = cameraPosition(focalPoints[0]);
+  gsap.set(world, firstCamera);
+  const cameraStates = focalPoints.map(cameraPosition);
   const timeline = gsap.timeline({
     defaults: { ease: "power2.inOut" },
     scrollTrigger: {
       trigger: section,
       start: "top top",
       end: "+=4200",
-      scrub: 1.15,
+      scrub: 1.1,
       pin: stage,
       anticipatePin: 1,
       invalidateOnRefresh: true
     }
   });
 
-  focalPoints.forEach((point, index) => {
-    const position = cameraPosition(point);
-    timeline.to(world, { ...position, duration: 1 }, index === 0 ? 0.25 : index + 0.25);
-    timeline.to(progressPath, { strokeDashoffset: pathLength * (index + 1) / 3, duration: 0.7 }, index + 0.1);
-    timeline.to(pins[index], { scale: 1.16, autoAlpha: 1, duration: 0.35 }, index + 0.1);
-    if (index > 0) timeline.to(pins[index - 1], { scale: 0.82, autoAlpha: 0.58, duration: 0.35 }, index + 0.1);
-    timeline.to(scenes[index], { autoAlpha: 0, y: -18, duration: 0.22 }, index + 0.72);
-    timeline.fromTo(scenes[index + 1], { autoAlpha: 0, y: 22 }, { autoAlpha: 1, y: 0, duration: 0.35 }, index + 0.86);
-  });
+  // Start already inside stop one; then travel to stop two and three.
+  timeline.to(progressPath, { strokeDashoffset: pathLength / 3, duration: 0.8 }, 0.1);
+  timeline.to(dots[0], { backgroundColor: "#bd826d", scale: 1.25, duration: 0.3 }, 0.1);
+  for (let index = 1; index < focalPoints.length; index++) {
+    const at = index * 1.15;
+    timeline.to(world, { ...cameraStates[index], duration: 0.9 }, at);
+    timeline.to(progressPath, { strokeDashoffset: pathLength * (3 - index) / 3, duration: 0.8 }, at + 0.1);
+    timeline.to(pins[index - 1], { scale: 0.82, autoAlpha: 0.55, duration: 0.3 }, at + 0.15);
+    timeline.to(pins[index], { scale: 1.12, autoAlpha: 1, duration: 0.35 }, at + 0.15);
+    timeline.to(scenes[index - 1], { autoAlpha: 0, y: -14, duration: 0.22 }, at + 0.48);
+    timeline.fromTo(scenes[index], { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.32 }, at + 0.62);
+    timeline.to(dots[index], { backgroundColor: "#bd826d", scale: 1.25, duration: 0.25 }, at + 0.15);
+  }
 
-  timeline.to(world, { x: 0, y: 0, scale: 1, duration: 1.15 }, 3.55);
-  timeline.to(pins, { scale: 1, autoAlpha: 1, duration: 0.6 }, 3.75);
-  timeline.to(scenes[3], { autoAlpha: 1, y: 0, duration: 0.45 }, 3.75);
-  timeline.to(scenes[2], { autoAlpha: 0, y: -18, duration: 0.2 }, 3.72);
+  // Only after all three stops does the camera reveal the complete map.
+  timeline.to(world, { x: 0, y: 0, scale: 1, duration: 1.25 }, 3.65);
+  timeline.to(progressPath, { strokeDashoffset: 0, duration: 0.9 }, 3.7);
+  timeline.to(pins, { scale: 1, autoAlpha: 1, duration: 0.55 }, 3.75);
+  timeline.to(scenes[2], { autoAlpha: 0, y: -14, duration: 0.2 }, 3.75);
+  timeline.fromTo(scenes[3], { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.4 }, 3.9);
+  timeline.to(dots[3], { backgroundColor: "#bd826d", scale: 1.25, duration: 0.25 }, 3.9);
+
   window.addEventListener("load", () => ScrollTrigger.refresh(), { once: true });
   window.addEventListener("resize", () => ScrollTrigger.refresh());
 }
